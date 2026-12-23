@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>Тренировки</title>
+<style>
+:root{--bg:#eceff3;--ink:#14181f;--mut:#5d6675;--card:#fff;--acc:#2446d9;--ok:#1f8f5f;--line:#d6dbe3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 120px}
+header{background:var(--ink);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5}
+header h1{margin:0 0 10px;font-size:20px;font-weight:800;letter-spacing:-.3px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#9aa3b2;font:700 15px system-ui;padding:10px 12px;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:#fff}
+main{padding:14px 12px;max-width:640px;margin:auto}
+h2{font-size:15px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
+.sum{margin:0 4px 10px;color:var(--mut)}
+.it{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px;padding:14px}
+.hd b{flex:1;font-weight:700}.hd small{color:var(--mut);text-align:right}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.ok .ck{background:var(--ok);border-color:var(--ok)}
+.ok .hd b{color:var(--mut);text-decoration:line-through}
+.bd{padding:0 14px 14px;border-top:1px solid var(--line)}
+.bd p{margin:12px 0}
+.bt{width:100%;padding:14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:700 17px system-ui}
+.b2{background:none;color:var(--mut);border:1px solid var(--line)}
+.note{margin:14px 4px;color:var(--mut)}
+.lk{background:none;border:0;color:var(--acc);font:600 15px system-ui;padding:8px 4px}
+#tm{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:9}
+#tm[hidden]{display:none}
+#tl{flex:1;font-size:14px;color:#9aa3b2}
+#tt{font:800 40px/1 system-ui;font-variant-numeric:tabular-nums}
+#tm button{background:#2b3240;color:#fff;border:0;border-radius:8px;padding:12px;font:700 14px system-ui}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal i{font-style:normal;color:var(--mut);font-size:13px;padding:4px 0}
+.cal button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:8px;font:600 15px system-ui;color:var(--ink)}
+.cal .pt{background:#cfd9fb;border-color:#cfd9fb}.cal .fu{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cal .td{outline:2px solid var(--ink)}.cal .sl{box-shadow:0 0 0 3px var(--acc)}
+.cm{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.cm button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:700 16px system-ui}
+.st{display:flex;gap:10px;margin:14px 0}.st div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.st b{display:block;font-size:26px}.st span{color:var(--mut);font-size:13px}
+</style></head><body>
+<header><h1>Тренировки</h1><nav id="nv"></nav></header>
+<main id="mn"></main>
+<div id="tm" hidden><div><div id="tl"></div><div id="tt"></div></div><span style="flex:1"></span><button onclick="T.end+=15000;tick()">+15 с</button><button onclick="T.end=Date.now();tick()">Пропустить</button></div>
+<script>
+const L={
+wu:{n:"Разминка",d:"Круги плечами 10 раз, кошка-корова 10, лёгкая планка 20 с, 10 отжиманий от стены."},
+pe:{n:"Планка на локтях",d:"Локти под плечами. Сожми ягодицы, копчик к пупку, рёбра вниз, живот напряжён. Отталкивайся от пола, плечи от ушей, взгляд в пол. Плечо, таз и лодыжка на одной линии."},
+pf:{n:"Планка на кулаках",d:"Кулаки под плечами, запястья ровные (подложи полотенце). Включение как в планке на локтях, «раздвигай пол» руками."},
+pu:{n:"Отжимания на кулаках",d:"Кулаки чуть шире плеч, тело прямое. Локти под 45°, грудь до кулака от пола, вверх до полного выпрямления. Подход заканчивай, когда ломается техника."},
+db:{n:"Dead bug",d:"Лёжа на спине, колени под 90°, поясница прижата к полу. Выдох: опусти противоположные руку и ногу, не отрывая поясницу. Смени сторону."},
+kr:{n:"Подъёмы коленей в висе",d:"Хват чуть шире плеч, лопатки вниз. Подкрути таз, колени к груди за счёт пресса, без раскачки. Опускай медленно."},
+row:{n:"Тяга гантели в наклоне",d:"Рука и колено на опоре, спина параллельна полу. Гантель 6-10 кг: тяни локоть к тазу, пауза 1 с, вниз 2 с. Слабый хват правой: меньше вес или лямки."},
+br:{n:"Ягодичный мостик",d:"Стопы на ширине таза, пятки в 20-30 см от ягодиц. Подними таз до прямой линии, сожми ягодицы 1-2 с, без прогиба поясницы."},
+bg:{n:"Мостик с гантелью",d:"Как мостик, гантель 8-12 кг лежит на тазу. Вверху сожми ягодицы."},
+hang:{n:"Вис на турнике",d:"Хват чуть шире плеч, лопатки слегка вниз, не виси на суставах. Если кисть жжёт или немеет, заканчивай раньше."},
+wr:{n:"Блок для кисти",d:"Сгибание и разгибание кисти с гантелью 0,5-2 кг: 2 × 15. Упор на ладони на четвереньках: 3 × 20 с. Без боли."},
+sp:{n:"Боковая планка",d:"Локоть под плечом, ноги вместе. Подними таз до прямой линии от головы до пяток, таз не заваливается."},
+cl:{n:"Ракушка",d:"Лёжа на боку, колени под 90°, стопы вместе. Раскрывай верхнее колено, таз не откатывай назад."},
+slr:{n:"Подъём ноги на боку",d:"Нижняя нога согнута, верхняя прямая. Подними на ладонь выше таза, не заваливая таз назад."},
+gs:{n:"Кубковый присед",d:"Гантель 8-12 кг у груди. Таз назад и вниз, колени по линии стоп, спина ровная, пятки на полу."},
+lu:{n:"Выпады",d:"Шаг вперёд, оба колена до 90°, корпус прямой, колено не заваливается внутрь. Без веса."},
+rdl:{n:"Румынская тяга",d:"Гантели 8-12 кг. Колени слегка согнуты, таз назад («закрой дверь ягодицами»), спина ровная, гантели вдоль ног."},
+sq:{n:"Приседания",d:"Стопы на ширине плеч, таз назад и вниз, колени по линии стоп, вверх на выдохе."},
+chin:{n:"Подтягивания обратным хватом",d:"Пробный замер, 1 попытка. Лопатки вниз, локти к рёбрам, подбородок выше перекладины. Запиши число. Кисть болит: пропусти."},
+fp:{n:"Жим гантелей на полу",d:"Гантели 6-10 кг, хват нейтральный. Локти под 45°, плечи касаются пола, вниз 2 с, вверх на выдохе."},
+ff:{n:"Разводка гантелей на полу",d:"Гантели 3-6 кг, руки слегка согнуты. Широкой дугой вниз до касания пола локтями, обратно как будто обнимаешь бочку."},
+po:{n:"Пуллове с гантелью",d:"Гантель 5-8 кг вертикально двумя руками. Веди за голову в комфортный диапазон, рёбра вниз, поясница не прогибается."},
+pp:{n:"Отжимания «плюс»",d:"Упор на кулаках. Вверху оттолкнись сильнее, разведи лопатки, пауза 1 с. Включает зубчатую мышцу. Тяжело: на коленях."},
+rf:{n:"Разведение в наклоне",d:"Гантели 2-4 кг, наклон от таза, спина ровная. Подними руки в стороны до уровня плеч, сведи лопатки, плечи от ушей."},
+ca:{n:"Кардио",d:"30 минут в комфортном темпе: быстрая ходьба, бег или круги дома (подъёмы коленей, приседания с махом, шаги в выпад, бокс). Можно говорить фразами."},
+lg:{n:"Длинная растяжка",d:"Все 4 блока на вкладке «Растяжка», 20-25 минут."},
+s1:{n:"Грудь в проёме",d:"Предплечье на косяке, локоть на уровне плеча, шагни вперёд. Поясница не прогибается."},
+s2:{n:"Широчайшие на опоре",d:"На коленях, руки вперёд на стул, грудь к полу, таз назад."},
+s3:{n:"Скольжение по стене",d:"Спина, поясница и локти у стены. Руки ползут вверх, поясница прижата."},
+s4:{n:"Плечо поперёк груди",d:"Рука поперёк груди, другой прижми к себе."},
+s5:{n:"Выпад с коленом",d:"Заднее колено на коврике, таз подкручен, ягодица задней ноги сжата, корпус прямой. Тянет перед бедра."},
+s6:{n:"Квадрицепс на боку",d:"Лёжа на боку, тяни пятку к ягодице, колени вместе, таз подкручен."},
+s7:{n:"Поза героя",d:"Сидя между пяток. Болят колени: пропусти."},
+s8:{n:"Зад бедра лёжа",d:"На спине, нога вверх, колено слегка согнуто, тяни за стопу."},
+s9:{n:"Бабочка",d:"Сидя, подошвы вместе, колени вниз, спина прямая."},
+s10:{n:"Широкий выпад вбок",d:"Согни одну ногу, другая прямая, вес на согнутой."},
+s11:{n:"Кошка-корова",d:"На четвереньках: выдох, округли спину; вдох, прогни поясницу. Плавно."},
+s12:{n:"Поза ребёнка",d:"На коленях, таз к пяткам, руки вперёд, лоб на полу."},
+s13:{n:"Поза сфинкса",d:"На животе, опора на предплечья, локти под плечами. Болит поясница: ниже."}};
+const A=[["wu",1,"7 мин",0,0],["pe",3,"25 с",75,25],["pf",3,"25 с",75,25],["pu",4,"7",90,0],["db",3,"8 на сторону",60,0],["kr",3,"6",75,0],["row",3,"10 на руку",75,0],["br",3,"15",60,0],["hang",3,"20 с",60,20],["wr",1,"5 мин",0,0]];
+const D=[
+{l:A,s:"После тренировки: растяжка, блоки 1, 2, 4."},
+{l:[["ca",1,"30 мин",0,0]],s:"Затем растяжка, блоки 2 и 3."},
+{l:[["wu",1,"7 мин",0,0],["sp",3,"20 с на сторону",60,20],["cl",3,"15 на сторону",60,0],["slr",3,"12 на сторону",60,0],["gs",3,"12",75,0],["lu",3,"10 на ногу",75,0],["rdl",3,"10",75,0],["br",3,"15",60,0],["hang",3,"20 с",60,20],["wr",1,"5 мин",0,0]],s:"После тренировки: растяжка, блоки 2, 3, 4."},
+{l:[["lg",1,"20-25 мин",0,0]],s:"День отдыха. Силовую не делай."},
+{l:[["wu",1,"7 мин",0,0],["pe",3,"25 с",75,25],["pu",4,"7",90,0],["db",3,"8 на сторону",60,0],["sp",2,"20 с на сторону",60,20],["bg",3,"15",60,0],["sq",3,"12",60,0],["row",3,"10 на руку",75,0],["hang",3,"25 с",60,25],["chin",1,"макс",0,0],["wr",1,"5 мин",0,0]],s:"После тренировки: растяжка, блоки 1, 2, 4."},
+{l:[["ca",1,"30 мин",0,0]],s:"Затем растяжка, блоки 2 и 3."},
+{l:[["wu",1,"5 мин",0,0],["fp",3,"10",90,0],["ff",3,"12",75,0],["po",3,"10-12",75,0],["pp",2,"10",60,0],["rf",3,"12",60,0]],s:"После тренировки: растяжка, блоки 1 и 4."}];
+const SB=[["Блок 1. Плечи и грудь",[["s1",3,"30 с на руку",20,30],["s2",3,"30 с",20,30],["s3",2,"10 повторов",30,0],["s4",2,"30 с на руку",15,30]]],
+["Блок 2. Перед бёдер",[["s5",2,"40 с на ногу",20,40],["s6",2,"40 с на ногу",20,40],["s7",2,"30 с",15,30]]],
+["Блок 3. Зад бедра и приводящие",[["s8",2,"40 с на ногу",20,40],["s9",2,"40 с",15,40],["s10",2,"30 с на сторону",15,30]]],
+["Блок 4. Спина",[["s11",1,"10 повторов",0,0],["s12",2,"40 с",15,40],["s13",3,"30 с",15,30]]]];
+const MG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],DN=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],MN=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,"0"),ds=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+let S={};try{S=JSON.parse(localStorage.tp||"{}")}catch(e){}
+const save=()=>{try{localStorage.tp=JSON.stringify(S)}catch(e){}};
+const dow=d=>(d.getDay()+6)%7;
+function wd(i){const d=new Date();d.setDate(d.getDate()-dow(d)+i);return d}
+let tab=dow(new Date()),open=null,T=null,AC,WL,CUR={l:[],date:"",pre:""},cm=new Date(),sel=null;
+function go(i){tab=i;open=null;render();scrollTo(0,0)}
+function tg(k){open=open==k?null:k;render()}
+function item(it,i,pre){const [id,sets,lab]=it,k=pre+i,n=(S[CUR.date]||{})[k]||0,full=n>=sets;
+let b="";if(open==k){b=`<div class="bd"><p>${L[id].d}</p>`+(full?`<button class="bt b2" onclick="undo(${i})">Сбросить</button>`:`<button class="bt" onclick="act(${i})">${it[4]?"Старт "+it[4]+" с":sets>1?"Подход выполнен":"Готово"}</button>`)+`</div>`}
+return `<div class="it${full?" ok":""}"><div class="hd" onclick="tg('${k}')"><span class="ck"></span><b>${L[id].n}</b><small>${sets>1?n+"/"+sets+" · ":""}${lab}</small></div>${b}</div>`}
+function act(i){const it=CUR.l[i];if(it[4])startT(it[4],"Работа: "+L[it[0]].n,()=>done(i));else done(i)}
+function done(i){const it=CUR.l[i],r=S[CUR.date]=S[CUR.date]||{},k=CUR.pre+i;r[k]=(r[k]||0)+1;save();if(it[3])startT(it[3],"Отдых",null);render()}
+function undo(i){const r=S[CUR.date]||{};delete r[CUR.pre+i];save();render()}
+function startT(sec,lab,cb){stopT();try{AC=AC||new AudioContext();AC.resume()}catch(e){}T={end:Date.now()+sec*1000,lab,cb};tick();T.h=setInterval(tick,250);wl()}
+function stopT(){if(T){clearInterval(T.h);T=null}$("#tm").hidden=true}
+function tick(){if(!T)return;const r=Math.ceil((T.end-Date.now())/1000);if(r<=0){const cb=T.cb;beep();navigator.vibrate&&navigator.vibrate([300,150,300]);stopT();if(cb)cb();else{$("#tl").textContent="Отдых окончен";$("#tt").textContent="0:00";$("#tm").hidden=false;setTimeout(()=>{if(!T)$("#tm").hidden=true},4000)}return}
+$("#tm").hidden=false;$("#tl").textContent=T.lab;$("#tt").textContent=Math.floor(r/60)+":"+p2(r%60)}
+function beep(){try{AC=AC||new AudioContext();[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain(),c=AC.currentTime+t;o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.3,c);g.gain.exponentialRampToValueAtTime(.001,c+.2);o.start(c);o.stop(c+.22)})}catch(e){}}
+async function wl(){try{WL=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&T)wl()});
+function status(d){const r=S[ds(d)]||{},l=D[dow(d)].l,n=l.filter((it,i)=>(r["d"+i]||0)>=it[1]).length;return{n,t:l.length,full:n==l.length}}
+function render(){
+$("#nv").innerHTML=[...DN,"Растяжка","Календарь"].map((n,i)=>`<button class="${tab==i?"on":""}" onclick="go(${i})">${n}</button>`).join("");
+let h="";
+if(tab<7){const d=wd(tab);CUR={l:D[tab].l,date:ds(d),pre:"d"};const s=status(d);
+h=`<p class="sum">${DN[tab]}, ${d.getDate()} ${MG[d.getMonth()]}. Выполнено ${s.n} из ${s.t}.</p>`+CUR.l.map((it,i)=>item(it,i,"d")).join("")+`<p class="note">${D[tab].s}</p><button class="lk" onclick="if(confirm('Сбросить отметки этого дня?')){for(const k in S[CUR.date]||{})if(k[0]=='d')delete S[CUR.date][k];save();render()}">Сбросить день</button>`}
+else if(tab==7){CUR={l:[],date:ds(new Date()),pre:"s"};let i=0;SB.forEach(b=>{h+=`<h2>${b[0]}</h2>`;b[1].forEach(it=>{CUR.l.push(it);h+=item(it,i++,"s")})});h+=`<button class="lk" onclick="if(confirm('Сбросить отметки растяжки за сегодня?')){for(const k in S[CUR.date]||{})if(k[0]=='s')delete S[CUR.date][k];save();render()}">Сбросить отметки</button>`}
+else h=cal();
+$("#mn").innerHTML=h}
+function cal(){const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m+1,0).getDate(),off=dow(new Date(y,m,1)),td=ds(new Date());let c=DN.map(x=>`<i>${x}</i>`).join(""),full=0,wk=0,ws=ds(wd(0)),we=ds(wd(6));
+c+="<span></span>".repeat(off);
+for(let i=1;i<=n;i++){const d=new Date(y,m,i),k=ds(d),s=status(d),f=s.t>0&&s.full&&s.n>0,pt=!f&&s.n>0&&(S[k]&&Object.keys(S[k]).some(x=>x[0]=="d"));if(f)full++;if(f&&k>=ws&&k<=we)wk++;
+c+=`<button class="${f?"fu":pt?"pt":""}${k==td?" td":""}${sel==k?" sl":""}" onclick="sel='${k}';render()">${i}</button>`}
+let info="Выбери день, чтобы увидеть итоги.";if(sel){const d=new Date(sel+"T12:00:00"),s=status(d);info=`${d.getDate()} ${MG[d.getMonth()]} (${DN[dow(d)]}): выполнено ${s.n} из ${s.t}.`}
+return `<div class="cm"><button onclick="cm=new Date(${y},${m-1},1);render()">‹</button><b>${MN[m]} ${y}</b><button onclick="cm=new Date(${y},${m+1},1);render()">›</button></div><div class="cal">${c}</div><div class="st"><div><b>${full}</b><span>дней выполнено за месяц</span></div><div><b>${wk}</b><span>за эту неделю</span></div></div><p class="note">${info}</p><p class="note">Зелёный: день выполнен полностью. Голубой: выполнен частично.</p>`}
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
